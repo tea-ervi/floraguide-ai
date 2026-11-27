@@ -250,9 +250,12 @@ export default function ProfilePage() {
                         >
                           Удалить
                         </button>
-                        <Link href={`/chat/${plant.id}`} className="pf-chat-link">
-                          Спросить
+                        <Link href={`/profile/${plant.id}`} className="pf-btn-ghost">
+                          Подробнее
                         </Link>
+                        {/* <Link href={`/chat/${plant.id}`} className="pf-chat-link">
+                          Спросить
+                        </Link> */}
                       </div>
                     </li>
                   );

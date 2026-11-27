@@ -2303,3 +2303,335 @@ button.home-btn-ghost:focus-visible {
     gap: 6px;
   }
 }
+
+
+
+
+
+/* Страница растения пользователя (/profile/[id]) и календарь полива.
+   Вставьте в конец app/globals.css, после profile.css (цвета берутся из переменных .pf-page). */
+
+.mp-main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 16px 24px 96px;
+}
+
+.mp-back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--moss);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mp-back:hover {
+  text-decoration: underline;
+}
+
+.mp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.mp-title {
+  margin: 8px 0 4px;
+  color: var(--forest);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.mp-sub {
+  margin: 0;
+  color: #9a4a22;
+  font-size: 1.05rem;
+}
+
+.mp-status {
+  font-size: 1rem;
+  padding: 8px 16px;
+}
+
+.mp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.mp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.mp-card {
+  padding: 24px;
+  background: #fff;
+  border: 2px solid var(--forest);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--sage);
+}
+
+.mp-h2 {
+  margin: 0 0 14px;
+  color: var(--forest);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.mp-card .mp-h2:not(:first-child) {
+  margin-top: 28px;
+}
+
+.mp-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+.mp-fact {
+  padding: 12px 14px;
+  background: var(--paper);
+  border-radius: 14px;
+}
+
+.mp-fact-wide {
+  grid-column: 1 / -1;
+}
+
+.mp-fact dt {
+  margin-bottom: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--moss);
+}
+
+.mp-fact dd {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.mp-rel {
+  color: #9a4a22;
+  font-size: 0.9rem;
+}
+
+.mp-photo {
+  margin: 0 0 14px;
+}
+
+.mp-photo img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.mp-photo figcaption {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #9a4a22;
+}
+
+.mp-photo a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.mp-desc {
+  margin: 0 0 14px;
+  line-height: 1.55;
+}
+
+.mp-warning {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  color: #78350f;
+  line-height: 1.45;
+}
+
+/* Календарь */
+.mp-cal {
+  max-width: 420px;
+}
+
+.mp-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mp-cal-title {
+  margin: 0;
+  color: var(--forest);
+  font-size: 1.1rem;
+  text-transform: capitalize;
+}
+
+.mp-cal-nav {
+  width: 40px;
+  height: 40px;
+  background: var(--paper);
+  border: 1.5px solid var(--sage);
+  border-radius: 50%;
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--forest);
+  cursor: pointer;
+}
+
+.mp-cal-nav:hover {
+  background: var(--sage);
+}
+
+.mp-cal-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.mp-cal-table th {
+  padding: 6px 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--moss);
+}
+
+.mp-cal-table td {
+  padding: 3px 0;
+  text-align: center;
+}
+
+.mp-cal-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  font-size: 0.95rem;
+}
+
+.mp-cal-today {
+  border-color: var(--forest);
+  font-weight: 700;
+}
+
+.mp-cal-next {
+  background: var(--moss);
+  color: #fff;
+  font-weight: 700;
+}
+
+.mp-cal-overdue {
+  background: #b91c1c;
+}
+
+.mp-cal-last {
+  background: #2f6b3a;
+  color: #fff;
+  font-weight: 700;
+}
+
+.mp-cal-planted {
+  background: #92400e;
+  color: #fff;
+  font-weight: 700;
+}
+
+.mp-cal-future {
+  border: 2px dashed var(--leaf);
+  color: var(--forest);
+}
+
+.mp-cal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.mp-cal-today-btn {
+  padding: 6px 14px;
+  background: transparent;
+  border: 1.5px solid var(--forest);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--forest);
+  cursor: pointer;
+}
+
+.mp-cal-today-btn:hover {
+  background: var(--sage);
+}
+
+.mp-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: #7a3b1d;
+}
+
+.mp-cal-key {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+
+.mp-back:focus-visible,
+.mp-cal-nav:focus-visible,
+.mp-cal-today-btn:focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .mp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .mp-main {
+    padding: 12px 14px 72px;
+  }
+
+  .mp-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-cal-day {
+    width: 34px;
+    height: 34px;
+  }
+}

@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import AuthNav from "@/app/components/AuthNav";
+import AuthNav from "../app/components/AuthNav";
 
 const QUICK_SEARCHES = ["Монстера", "Суккуленты"];
 
