@@ -23,3 +23,8 @@ class UserPlant(Base):
 
     user = relationship("User", back_populates="plants")
     species = relationship("PlantSpecies", back_populates="user_plants")
+    sensor_readings = relationship(
+        "SensorReading",
+        back_populates="user_plant",
+        cascade="all, delete-orphan",
+    )
