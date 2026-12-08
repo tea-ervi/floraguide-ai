@@ -29,3 +29,4 @@ tests/unrecognized.yaml
 .pytest_cache/
 .coverage
 htmlcov/
+!backend/new_data_backup.sql
