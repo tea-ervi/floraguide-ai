@@ -16,3 +16,4 @@ Thumbs.db
 
 # Архивы, которые скачиваете для переноса файлов
 *.zip
+!backend/new_data_backup.sql
