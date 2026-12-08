@@ -118,10 +118,10 @@ export default function CourseTestPage() {
   );
 
   return (
-    <div className="crs-page">
+    <div className="crs-page crs-test-page">
       <SiteHeader />
 
-      <main className="crs-main crs-main-narrow">
+      <main className="crs-main crs-main-narrow crs-test-main">
         {backLink}
 
         {loadError && (

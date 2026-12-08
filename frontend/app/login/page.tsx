@@ -1,3 +1,4 @@
+
 "use client";
 
 import { FormEvent, useState } from "react";
@@ -18,6 +19,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
+
     try {
       await login(email.trim().toLowerCase(), password);
       router.push("/");
@@ -30,17 +32,25 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      title="Вход"
-      subtitle="Войдите, чтобы видеть свои растения и напоминания о поливе."
+      title="С возвращением!"
+      subtitle="Войдите в свой аккаунт, чтобы продолжить заботиться о своих растениях."
       footer={
         <>
-          Нет аккаунта? <Link href="/register">Зарегистрироваться</Link>
+          Нет аккаунта?{" "}
+          <Link href="/register">Зарегистрироваться</Link>
         </>
       }
     >
+      <div className="login-decoration">
+        <span className="login-decoration-icon">🌿</span>
+        <span>РАДЫ ВАС СНОВА ВИДЕТЬ</span>
+      </div>
+
       <form onSubmit={handleSubmit} className="auth-form" noValidate>
         <div className="auth-field">
-          <label htmlFor="email" className="auth-label">Email</label>
+          <label htmlFor="email" className="auth-label">
+            Электронная почта
+          </label>
           <input
             id="email"
             type="email"
@@ -48,6 +58,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             required
+            placeholder="example@mail.com"
             className="auth-input"
           />
         </div>
@@ -59,12 +70,26 @@ export default function LoginPage() {
           autoComplete="current-password"
         />
 
-        {error && <p className="auth-error" role="alert">{error}</p>}
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
 
-        <button type="submit" className="auth-submit" disabled={loading}>
-          {loading ? "Входим…" : "Войти"}
+        <button
+          type="submit"
+          className="auth-submit"
+          disabled={loading}
+        >
+          {loading ? "Входим…" : "Войти в аккаунт"}
+          {!loading && <span>→</span>}
         </button>
       </form>
+
+      <div className="login-bottom-note">
+        <span>✿</span>
+        Ваш зелёный мир начинается здесь
+      </div>
     </AuthShell>
   );
 }

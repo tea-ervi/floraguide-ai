@@ -138,81 +138,244 @@ export default async function PlantPage({ params }: Props) {
   const facts = plant ? buildFacts(plant) : [];
   const suggested = suggestedIntervalDays(plant?.watering_min_days ?? null, plant?.watering_max_days ?? null);
 
+  
   return (
-    <div className="cat-page">
+    <div className="cat-page cat-plant-detail-page">
       <SiteHeader />
 
-      <main className="cat-main">
+      <main className="cat-main cat-plant-detail-main">
         {error || !plant ? (
           <div className="cat-notice cat-notice-error" role="alert">
             {error}
           </div>
         ) : (
-          <article>
-            <nav className="cat-breadcrumbs" aria-label="Навигация">
+          <article className="plant-detail">
+            <nav className="plant-detail-breadcrumbs" aria-label="Навигация">
               <Link href="/search">Каталог</Link>
               <span aria-hidden="true">/</span>
-              <Link href={`/search?category=${plant.category.id}`}>{plant.category.name}</Link>
+              <Link href={`/search?category=${plant.category.id}`}>
+                {plant.category.name}
+              </Link>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{plant.name}</span>
             </nav>
 
-            {/* <div className={plant.image_url ? "cat-plant-layout" : undefined}> */}
-            <div>
-              <div>
-                <header className="cat-plant-head">
-                  <span className="cat-tag">{plant.category.name}</span>
-                  <h1 className="cat-title">{plant.name}</h1>
-                  {plant.scientific_name && <p className="cat-plant-latin">{plant.scientific_name}</p>}
-                </header>
+            <header className="plant-detail-hero">
+              <div className="plant-detail-hero-content">
+                <div className="plant-detail-eyebrow">
+                  <span className="plant-detail-leaf" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M20 4C11 4 5 7 5 14c0 3 2 5 5 5 7 0 10-6 10-15Z"
+                        fill="currentColor"
+                        opacity=".2"
+                      />
+                      <path
+                        d="M4 21c3-6 7-10 13-14M5 14c2 0 4 1 5 3"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M20 4C11 4 5 7 5 14c0 3 2 5 5 5 7 0 10-6 10-15Z"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span>Энциклопедия растений</span>
+                </div>
+
+                <span className="plant-detail-category">
+                  {plant.category.name}
+                </span>
+
+                <h1 className="plant-detail-title">{plant.name}</h1>
+
+                {plant.scientific_name && (
+                  <p className="plant-detail-latin">
+                    {plant.scientific_name}
+                  </p>
+                )}
+
+                <div className="plant-detail-divider" />
 
                 {plant.description ? (
-                  <p className="cat-plant-desc">{plant.description}</p>
+                  <p className="plant-detail-description">
+                    {plant.description}
+                  </p>
                 ) : (
-                  <p className="cat-actions-note">Описание этого растения пока не добавлено.</p>
+                  <p className="plant-detail-description plant-detail-muted">
+                    Описание этого растения пока не добавлено.
+                  </p>
                 )}
               </div>
 
-              {/* {plant.image_url && ( */}
-                {/* <figure className="cat-plant-photo"> */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {/* <img src={plant.image_url} alt={plant.name} referrerPolicy="no-referrer" /> */}
-                  {/* {plant.image_license && ( */}
-                    {/* <figcaption className="cat-photo-credit"> */}
-                      {/* Фото: Perenual, <LicenseText value={plant.image_license} /> */}
-                    {/* </figcaption> */}
-                  {/* )} */}
-                {/* </figure> */}
-              {/* )} */}
-            </div>
+              <div className="plant-detail-decoration" aria-hidden="true">
+                <svg viewBox="0 0 260 260" fill="none">
+                  <path
+                    d="M130 230C130 160 125 90 130 25"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M130 170C75 165 35 130 30 75c55 0 100 30 100 95Z"
+                    fill="currentColor"
+                    opacity=".12"
+                  />
+                  <path
+                    d="M130 170C185 165 225 130 230 75c-55 0-100 30-100 95Z"
+                    fill="currentColor"
+                    opacity=".16"
+                  />
+                  <path
+                    d="M130 170C75 165 35 130 30 75M130 170C185 165 225 130 230 75"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M130 115C90 110 65 85 65 45c40 0 65 25 65 70Z"
+                    fill="currentColor"
+                    opacity=".2"
+                  />
+                  <path
+                    d="M130 115C170 110 195 85 195 45c-40 0-65 25-65 70Z"
+                    fill="currentColor"
+                    opacity=".2"
+                  />
+                  <path
+                    d="M130 115C90 110 65 85 65 45M130 115C170 110 195 85 195 45"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+              <span className="plant-detail-hero-caption">
+                Растите в гармонии с природой
+              </span>
+            </header>
 
             {plant.poisonous_to_pets === true && (
-              <div className="cat-warning" role="note">
-                <strong>Осторожно:</strong> растение токсично для домашних животных. Держите его вне их
-                досягаемости.
+              <div className="plant-detail-warning" role="note">
+                <span className="plant-detail-warning-icon" aria-hidden="true">
+                  !
+                </span>
+                <div>
+                  <strong>Важно: растение токсично для домашних животных</strong>
+                  <p>
+                    Держите его вне досягаемости питомцев и соблюдайте
+                    осторожность при размещении дома.
+                  </p>
+                </div>
               </div>
             )}
 
-            <h2 className="cat-section-title">Условия содержания</h2>
-            {facts.length > 0 ? (
-              <dl className="cat-facts">
-                {facts.map((f) => (
-                  <div key={f.label} className={f.wide ? "cat-fact cat-fact-wide" : "cat-fact"}>
-                    <dt>{f.label}</dt>
-                    <dd>{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="cat-actions-note">Данные об уходе за этим растением пока не добавлены.</p>
-            )}
+            <section className="plant-detail-section">
+              <div className="plant-detail-section-heading">
+                <div>
+                  <span className="plant-detail-overline">Всё для здоровья растения</span>
+                  <h2>Условия содержания</h2>
+                  <p>
+                    Основные характеристики и рекомендации по уходу
+                  </p>
+                </div>
+                <span className="plant-detail-section-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 21s7-4 7-11V5l-7-2-7 2v5c0 7 7 11 7 11Z"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="m9 12 2 2 4-4"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
+
+              {facts.length > 0 ? (
+                <dl className="plant-detail-facts">
+                  {facts.map((f, index) => (
+                    <div
+                      key={f.label}
+                      className={`plant-detail-fact${f.wide ? " plant-detail-fact-wide" : ""}`}
+                    >
+                      <span className="plant-detail-fact-number">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className="plant-detail-fact-content">
+                        <dt>{f.label}</dt>
+                        <dd>{f.value}</dd>
+                      </div>
+                      <span className="plant-detail-fact-leaf" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M20 4C11 4 5 7 5 14c0 3 2 5 5 5 7 0 10-6 10-15Z"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M4 21c3-6 7-10 13-14"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </span>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <div className="plant-detail-empty">
+                  <span aria-hidden="true">🌱</span>
+                  <p>Данные об уходе за этим растением пока не добавлены.</p>
+                </div>
+              )}
+            </section>
 
             {plant.external_id != null && (
-              <p className="cat-actions-note">Данные об уходе получены из открытого API Perenual.</p>
+              <p className="plant-detail-source">
+                <span aria-hidden="true">ⓘ</span>
+                Данные об уходе получены из открытого API Perenual.
+              </p>
             )}
 
-            <div className="cat-actions">
-              <AddToProfileButton plantId={plant.id} suggestedDays={suggested.days} fromSpecies={suggested.fromSpecies} />
+            <section className="plant-detail-profile">
+              <div className="plant-detail-profile-copy">
+                <span className="plant-detail-overline">Ваш зелёный помощник</span>
+                <h2>Добавьте растение в свой профиль</h2>
+                <p>
+                  Следите за уходом и не забывайте о поливе. FloraGuide поможет
+                  поддерживать комфортные условия для вашего растения.
+                </p>
+              </div>
+              <div className="plant-detail-profile-action">
+                <AddToProfileButton
+                  plantId={plant.id}
+                  suggestedDays={suggested.days}
+                  fromSpecies={suggested.fromSpecies}
+                />
+              </div>
+              <span className="plant-detail-profile-decoration" aria-hidden="true">
+                ✳
+              </span>
+            </section>
+
+            <div className="plant-detail-back">
+              <Link href="/search">
+                <span aria-hidden="true">←</span>
+                Вернуться в каталог
+              </Link>
             </div>
           </article>
         )}

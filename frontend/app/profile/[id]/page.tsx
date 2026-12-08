@@ -137,7 +137,7 @@ export default function MyPlantPage() {
   const facts = species ? buildFacts(species) : [];
 
   return (
-    <div className="pf-page">
+    <div className="mp-page">
       <SiteHeader />
 
       <main className="mp-main">

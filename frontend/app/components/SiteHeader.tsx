@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import AuthNav from "../components/AuthNav";
 
@@ -12,7 +13,6 @@ export default function SiteHeader() {
         FloraGuide
       </Link>
 
-      {/* Обычная GET-форма: работает без JavaScript и ведёт на /search?q=... */}
       <form action="/search" role="search" className="cat-header-search">
         <input
           type="search"
@@ -24,7 +24,14 @@ export default function SiteHeader() {
         />
       </form>
 
-      <AuthNav className="cat-auth" />
+      <div className="cat-header-right">
+        <Link href="/courses" className="home-btn-ghost">
+          <span aria-hidden="true">📚</span>
+          Курсы
+        </Link>
+
+        <AuthNav className="cat-auth" />
+      </div>
     </header>
   );
 }

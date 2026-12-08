@@ -121,54 +121,135 @@ export default function ProfilePage() {
     return { total: list.length, needWater, nearest };
   }, [plants]);
 
-  return (
-    <div className="pf-page">
-      <SiteHeader />
+  
+return (
+  <div className="pf-page">
+    <SiteHeader />
 
-      <main className="pf-main">
-        {(status === "loading" || status === "guest") && <p className="pf-muted">Загрузка…</p>}
+    <main className="pf-main">
+      {(status === "loading" || status === "guest") && (
+        <div className="pf-loading">
+          <span className="pf-loading-icon" aria-hidden="true">✳</span>
+          <p className="pf-muted">Загружаем ваш зелёный уголок…</p>
+        </div>
+      )}
 
-        {status === "error" && (
-          <div className="pf-notice pf-notice-error" role="alert">
-            {errorMessage}
-          </div>
-        )}
+      {status === "error" && (
+        <div className="pf-notice pf-notice-error" role="alert">
+          {errorMessage}
+        </div>
+      )}
 
-        {status === "authed" && user && (
-          <>
-            <section className="pf-card" aria-labelledby="pf-heading">
-              <div className="pf-avatar" aria-hidden="true">
-                {user.email.charAt(0).toUpperCase()}
+      {status === "authed" && user && (
+        <>
+          <section className="pf-hero" aria-labelledby="pf-heading">
+            <div className="pf-hero-content">
+              <div className="pf-eyebrow">
+                <span className="pf-eyebrow-icon" aria-hidden="true">✳</span>
+                Личное пространство FloraGuide
               </div>
 
-              <div className="pf-card-info">
-                <h1 id="pf-heading" className="pf-title">
-                  Мой профиль
-                </h1>
-                <p className="pf-email">{user.email}</p>
-                <p className="pf-since">На сайте с {formatMonthYear(parseUtcDateTime(user.created_at))}</p>
-              </div>
+              <div className="pf-user-row">
+                <div className="pf-avatar" aria-hidden="true">
+                  {user.email.charAt(0).toUpperCase()}
+                </div>
 
-              <dl className="pf-stats">
-                <div className="pf-stat">
+                <div className="pf-card-info">
+                  <span className="pf-welcome">Ваш зелёный мир</span>
+                  <h1 id="pf-heading" className="pf-title">
+                    Мой профиль
+                  </h1>
+                  <p className="pf-email">{user.email}</p>
+                  <p className="pf-since">
+                    С нами с {formatMonthYear(parseUtcDateTime(user.created_at))}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="pf-hero-decoration" aria-hidden="true">
+              <svg viewBox="0 0 260 260" fill="none">
+                <path
+                  d="M130 235C130 160 125 90 130 25"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M130 170C75 165 35 130 30 75c55 0 100 30 100 95Z"
+                  fill="currentColor"
+                  opacity=".15"
+                />
+                <path
+                  d="M130 170C185 165 225 130 230 75c-55 0-100 30-100 95Z"
+                  fill="currentColor"
+                  opacity=".2"
+                />
+                <path
+                  d="M130 170C75 165 35 130 30 75M130 170C185 165 225 130 230 75"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M130 115C90 110 65 85 65 45c40 0 65 25 65 70Z"
+                  fill="currentColor"
+                  opacity=".2"
+                />
+                <path
+                  d="M130 115C170 110 195 85 195 45c-40 0-65 25-65 70Z"
+                  fill="currentColor"
+                  opacity=".2"
+                />
+                <path
+                  d="M130 115C90 110 65 85 65 45M130 115C170 110 195 85 195 45"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+
+            <div className="pf-stats">
+              <div className="pf-stat">
+                <span className="pf-stat-icon" aria-hidden="true">🌱</span>
+                <div>
                   <dt>Растений</dt>
                   <dd>{stats.total}</dd>
                 </div>
-                <div className="pf-stat">
+              </div>
+
+              <div className="pf-stat pf-stat-attention">
+                <span className="pf-stat-icon" aria-hidden="true">💧</span>
+                <div>
                   <dt>Нужно полить</dt>
                   <dd>{stats.needWater}</dd>
                 </div>
-                <div className="pf-stat">
+              </div>
+
+              <div className="pf-stat pf-stat-date">
+                <span className="pf-stat-icon" aria-hidden="true">☀</span>
+                <div>
                   <dt>Ближайший полив</dt>
                   <dd>{formatDate(stats.nearest, false)}</dd>
                 </div>
-              </dl>
-            </section>
+              </div>
+            </div>
+          </section>
 
+          <section className="pf-plants-section">
             <div className="pf-section-head">
-              <h2 className="pf-section-title">Мои растения</h2>
+              <div>
+                <span className="pf-section-overline">Ваш домашний сад</span>
+                <h2 className="pf-section-title">Мои растения</h2>
+                <p className="pf-section-description">
+                  Заботьтесь о своих растениях, а мы поможем не забыть о поливе.
+                </p>
+              </div>
+
               <Link href="/search" className="pf-link-btn">
-                + Найти растение
+                <span aria-hidden="true">＋</span>
+                Найти растение
               </Link>
             </div>
 
@@ -178,13 +259,60 @@ export default function ProfilePage() {
               </div>
             )}
 
-            {plants === null && !error && <p className="pf-muted">Загружаем ваши растения…</p>}
+            {plants === null && !error && (
+              <div className="pf-empty-loading">
+                <span aria-hidden="true">🌿</span>
+                Загружаем ваши растения…
+              </div>
+            )}
 
             {plants !== null && plants.length === 0 && (
-              <div className="pf-notice">
-                <p>Пока здесь пусто. Найдите растение в каталоге и добавьте его в свой профиль.</p>
-                <Link href="/search" className="pf-link">
+              <div className="pf-empty">
+                <div className="pf-empty-illustration" aria-hidden="true">
+                  <svg viewBox="0 0 120 120" fill="none">
+                    <path
+                      d="M60 94V48"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M60 65C40 65 27 52 27 32c20 0 33 13 33 33Z"
+                      fill="currentColor"
+                      opacity=".2"
+                    />
+                    <path
+                      d="M60 65C80 65 93 52 93 32c-20 0-33 13-33 33Z"
+                      fill="currentColor"
+                      opacity=".3"
+                    />
+                    <path
+                      d="M60 65C40 65 27 52 27 32M60 65C80 65 93 52 93 32"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                    <path
+                      d="M38 94h44l-5 16H43l-5-16Z"
+                      fill="currentColor"
+                      opacity=".2"
+                    />
+                    <path
+                      d="M35 91h50M38 94h44l-5 16H43l-5-16Z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+
+                <h3>Ваш сад ждёт первого растения</h3>
+                <p>
+                  Пока здесь пусто. Найдите растение в каталоге и добавьте его
+                  в свой профиль, чтобы следить за уходом и поливом.
+                </p>
+                <Link href="/search" className="pf-empty-btn">
                   Открыть каталог
+                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             )}
@@ -194,23 +322,58 @@ export default function ProfilePage() {
                 {plants.map((plant) => {
                   const ws = waterStatus(plant);
                   const busy = busyId === plant.id;
+
                   return (
                     <li key={plant.id} className="pf-plant">
                       <div className="pf-plant-top">
-                        <span className="pf-tag">{plant.species.category.name}</span>
-                        <span className={`pf-badge pf-badge-${ws.tone}`}>{ws.label}</span>
+                        <span className="pf-tag">
+                          {plant.species.category.name}
+                        </span>
+                        <span className={`pf-badge pf-badge-${ws.tone}`}>
+                          <span className="pf-badge-dot" aria-hidden="true" />
+                          {ws.label}
+                        </span>
                       </div>
 
-                      <h3 className="pf-plant-name">
-                        <Link href={`/plants/${plant.species.id}`}>{plant.display_name}</Link>
-                      </h3>
-                      {plant.custom_name && <p className="pf-plant-species">{plant.species.name}</p>}
+                      <div className="pf-plant-heading">
+                        <span className="pf-plant-leaf" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                              d="M20 4C11 4 5 7 5 14c0 3 2 5 5 5 7 0 10-6 10-15Z"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinejoin="round"
+                            />
+                            <path
+                              d="M4 21c3-6 7-10 13-14"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        </span>
+
+                        <div>
+                          <h3 className="pf-plant-name">
+                            <Link href={`/plants/${plant.species.id}`}>
+                              {plant.display_name}
+                            </Link>
+                          </h3>
+
+                          {plant.custom_name && (
+                            <p className="pf-plant-species">
+                              {plant.species.name}
+                            </p>
+                          )}
+                        </div>
+                      </div>
 
                       <dl className="pf-meta">
                         <div>
                           <dt>Посажено</dt>
                           <dd>{formatDate(parseDateOnly(plant.planted_at))}</dd>
                         </div>
+
                         <div>
                           <dt>Последний полив</dt>
                           <dd>
@@ -219,10 +382,14 @@ export default function ProfilePage() {
                               : "ещё не поливали"}
                           </dd>
                         </div>
+
                         <div>
                           <dt>Следующий полив</dt>
-                          <dd>{formatDate(parseDateOnly(plant.next_watering_date))}</dd>
+                          <dd>
+                            {formatDate(parseDateOnly(plant.next_watering_date))}
+                          </dd>
                         </div>
+
                         <div>
                           <dt>Интервал</dt>
                           <dd>
@@ -240,31 +407,37 @@ export default function ProfilePage() {
                           onClick={() => handleWater(plant.id)}
                           disabled={busy}
                         >
+                          <span aria-hidden="true">💧</span>
                           {busy ? "Подождите…" : "Полито"}
                         </button>
+
+                        <Link
+                          href={`/profile/${plant.id}`}
+                          className="pf-btn-ghost pf-details-btn"
+                        >
+                          Подробнее
+                          <span aria-hidden="true">→</span>
+                        </Link>
+
                         <button
                           type="button"
-                          className="pf-btn-ghost"
+                          className="pf-delete-btn"
                           onClick={() => handleDelete(plant)}
                           disabled={busy}
                         >
                           Удалить
                         </button>
-                        <Link href={`/profile/${plant.id}`} className="pf-btn-ghost">
-                          Подробнее
-                        </Link>
-                        {/* <Link href={`/chat/${plant.id}`} className="pf-chat-link">
-                          Спросить
-                        </Link> */}
                       </div>
                     </li>
                   );
                 })}
               </ul>
             )}
-          </>
-        )}
-      </main>
-    </div>
-  );
+          </section>
+        </>
+      )}
+    </main>
+  </div>
+);
+
 }

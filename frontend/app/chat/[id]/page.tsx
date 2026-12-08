@@ -138,7 +138,7 @@ export default function ChatPage() {
   const name = plant?.display_name ?? "растение";
 
   return (
-    <div className="pf-page">
+    <div className="pf-page chat-orange-page">
       <SiteHeader />
 
       <main className="chat-main">

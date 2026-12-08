@@ -39,7 +39,8 @@ export default async function SearchPage({
 
   const q = first(sp.q).trim().slice(0, 100);
   const categoryRaw = Number.parseInt(first(sp.category), 10);
-  const category = Number.isInteger(categoryRaw) && categoryRaw > 0 ? categoryRaw : undefined;
+  const category =
+    Number.isInteger(categoryRaw) && categoryRaw > 0 ? categoryRaw : undefined;
   const page = Math.max(1, Number.parseInt(first(sp.page), 10) || 1);
 
   let categories: Category[] = [];
@@ -57,83 +58,161 @@ export default async function SearchPage({
       }),
     ]);
   } catch (e) {
-    error = e instanceof CatalogError ? e.message : "Что-то пошло не так. Попробуйте позже.";
+    error =
+      e instanceof CatalogError
+        ? e.message
+        : "Что-то пошло не так. Попробуйте позже.";
   }
 
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const totalPages = data
+    ? Math.max(1, Math.ceil(data.total / PAGE_SIZE))
+    : 1;
 
-  // Страница за пределами диапазона (например, после удаления данных): уходим на последнюю
   if (data && data.total > 0 && page > totalPages) {
     redirect(buildHref(q, category, totalPages));
   }
 
   return (
-    <div className="cat-page">
+    <div className="cat-page cat-botanical-page">
       <SiteHeader />
 
-      <main className="cat-main">
-        <h1 className="cat-title">{q ? `Результаты по запросу «${q}»` : "Каталог растений"}</h1>
+      <main className="cat-main cat-botanical-main">
+        <section className="cat-hero">
+          <div className="cat-hero-content">
+            <span className="cat-eyebrow">
+              <span className="cat-eyebrow-dot" />
+              FloraGuide · Мир растений
+            </span>
 
-        <form action="/search" role="search" className="cat-search">
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            maxLength={100}
-            placeholder="Название растения или описание"
-            aria-label="Поиск растений"
-            className="cat-search-input"
-          />
-          {category && <input type="hidden" name="category" value={category} />}
-          <button type="submit" className="cat-search-btn">
-            Найти
-          </button>
-        </form>
+            <h1 className="cat-title">
+              {q
+                ? <>Результаты поиска</>
+                : <>Откройте для себя <span>мир растений</span></>}
+            </h1>
+
+            <p className="cat-description">
+              {q
+                ? <>Вот что удалось найти по запросу «{q}». Изучайте растения и открывайте для себя новое.</>
+                : "Исследуйте разнообразие растительного мира, находите интересные виды и узнавайте больше о природе."}
+            </p>
+          </div>
+
+          <div className="cat-hero-decoration" aria-hidden="true">
+            <span className="cat-leaf cat-leaf-one">✿</span>
+            <span className="cat-leaf cat-leaf-two">❧</span>
+            <span className="cat-leaf cat-leaf-three">❋</span>
+            <span className="cat-hero-plant">🌿</span>
+          </div>
+        </section>
+
+        <section className="cat-search-panel" aria-label="Поиск растений">
+          <div className="cat-search-heading">
+            <span className="cat-search-icon" aria-hidden="true">⌕</span>
+            <div>
+              <h2>Найти растение</h2>
+              <p>Введите название или описание растения</p>
+            </div>
+          </div>
+
+          <form action="/search" role="search" className="cat-search">
+            <div className="cat-input-wrap">
+              <span className="cat-input-icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                maxLength={100}
+                placeholder="Например, ромашка или берёза..."
+                aria-label="Поиск растений"
+                className="cat-search-input"
+              />
+            </div>
+
+            {category && (
+              <input type="hidden" name="category" value={category} />
+            )}
+
+            <button type="submit" className="cat-search-btn">
+              Найти растение
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </section>
 
         {categories.length > 0 && (
-          <nav className="cat-chips" aria-label="Категории">
-            <Link
-              href={buildHref(q, undefined, 1)}
-              className="cat-chip"
-              aria-current={!category ? "true" : undefined}
-            >
-              Все
-            </Link>
-            {categories.map((c) => (
+          <nav className="cat-categories" aria-label="Категории">
+            <div className="cat-section-heading">
+              <div>
+                <span className="cat-section-kicker">Исследуйте коллекцию</span>
+                <h2>Категории растений</h2>
+              </div>
+              <span className="cat-category-flower" aria-hidden="true">✿</span>
+            </div>
+
+            <div className="cat-chips">
               <Link
-                key={c.id}
-                href={buildHref(q, c.id, 1)}
+                href={buildHref(q, undefined, 1)}
                 className="cat-chip"
-                aria-current={category === c.id ? "true" : undefined}
+                aria-current={!category ? "true" : undefined}
               >
-                {c.name}
+                <span aria-hidden="true">🌱</span>
+                Все растения
               </Link>
-            ))}
+
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={buildHref(q, c.id, 1)}
+                  className="cat-chip"
+                  aria-current={category === c.id ? "true" : undefined}
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
           </nav>
         )}
 
         {error && (
           <div className="cat-notice cat-notice-error" role="alert">
-            {error}
+            <span className="cat-notice-icon" aria-hidden="true">!</span>
+            <div>
+              <strong>Не удалось загрузить каталог</strong>
+              <p>{error}</p>
+            </div>
           </div>
         )}
 
         {data && data.total === 0 && (
-          <div className="cat-notice">
-            <p>Ничего не найдено. Попробуйте изменить запрос или выбрать другую категорию.</p>
+          <div className="cat-empty">
+            <div className="cat-empty-icon" aria-hidden="true">🌱</div>
+            <h2>Пока ничего не найдено</h2>
+            <p>
+              Попробуйте изменить запрос или выбрать другую категорию.
+              Возможно, нужное растение найдётся по другому названию.
+            </p>
             {(q || category) && (
-              <Link href="/search" className="cat-link">
+              <Link href="/search" className="cat-search-btn cat-reset-btn">
                 Сбросить поиск и фильтры
+                <span aria-hidden="true">→</span>
               </Link>
             )}
           </div>
         )}
 
         {data && data.total > 0 && (
-          <>
-            <p className="cat-count">
-              Найдено: {data.total} {plural(data.total, "растение", "растения", "растений")}
-            </p>
+          <section className="cat-results">
+            <div className="cat-results-heading">
+              <div>
+                <span className="cat-section-kicker">Коллекция FloraGuide</span>
+                <h2>Растения для изучения</h2>
+              </div>
+
+              <p className="cat-count">
+                Найдено: <strong>{data.total}</strong>{" "}
+                {plural(data.total, "растение", "растения", "растений")}
+              </p>
+            </div>
 
             <ul className="cat-grid">
               {data.items.map((plant) => (
@@ -144,31 +223,45 @@ export default async function SearchPage({
             {totalPages > 1 && (
               <nav className="cat-pagination" aria-label="Страницы">
                 {page > 1 ? (
-                  <Link href={buildHref(q, category, page - 1)} rel="prev" className="cat-page-btn">
-                    ← Назад
+                  <Link
+                    href={buildHref(q, category, page - 1)}
+                    rel="prev"
+                    className="cat-page-btn"
+                  >
+                    <span aria-hidden="true">←</span> Назад
                   </Link>
                 ) : (
-                  <span className="cat-page-btn cat-page-btn-disabled" aria-disabled="true">
-                    ← Назад
+                  <span
+                    className="cat-page-btn cat-page-btn-disabled"
+                    aria-disabled="true"
+                  >
+                    <span aria-hidden="true">←</span> Назад
                   </span>
                 )}
 
                 <span className="cat-page-info">
-                  Страница {page} из {totalPages}
+                  <span>{page}</span> из {totalPages}
                 </span>
 
                 {page < totalPages ? (
-                  <Link href={buildHref(q, category, page + 1)} rel="next" className="cat-page-btn">
-                    Вперёд →
+                  <Link
+                    href={buildHref(q, category, page + 1)}
+                    rel="next"
+                    className="cat-page-btn"
+                  >
+                    Вперёд <span aria-hidden="true">→</span>
                   </Link>
                 ) : (
-                  <span className="cat-page-btn cat-page-btn-disabled" aria-disabled="true">
-                    Вперёд →
+                  <span
+                    className="cat-page-btn cat-page-btn-disabled"
+                    aria-disabled="true"
+                  >
+                    Вперёд <span aria-hidden="true">→</span>
                   </span>
                 )}
               </nav>
             )}
-          </>
+          </section>
         )}
       </main>
     </div>
