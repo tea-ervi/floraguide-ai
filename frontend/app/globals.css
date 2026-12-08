@@ -11913,3 +11913,26 @@ body {
 .cat-header .home-logo svg {
   color: #648451;
 }
+
+
+/* Одинаковая высота кнопок на странице моего растения */
+
+.mp-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mp-actions .pf-btn,
+.mp-actions .pf-chat-link,
+.mp-actions .pf-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  line-height: 1.2;
+  white-space: nowrap;
+}
