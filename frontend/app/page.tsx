@@ -1,225 +1,311 @@
-"use client";
 
-import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
+import PlantCard from "./components/PlantCard";
 import SiteHeader from "./components/SiteHeader";
+import {
+  CatalogError,
+  getCategories,
+  plural,
+  searchPlants,
+  type Category,
+  type PlantListResponse,
+} from "./lib/catalog";
 
-const QUICK_SEARCHES = ["Монстера", "Суккуленты"];
+export const metadata = {
+  title: "FloraGuide — каталог растений",
+};
 
-export default function HomePage() {
-  const router = useRouter();
-  const [query, setQuery] = useState("");
+const PAGE_SIZE = 12;
 
-  function handleSearch(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const q = query.trim();
-    if (!q) return;
-    router.push(`/search?q=${encodeURIComponent(q)}`);
+type SearchParams = Record<string, string | string[] | undefined>;
+
+function first(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+function buildHref(
+  q: string,
+  category: number | undefined,
+  page: number
+): string {
+  const sp = new URLSearchParams();
+
+  if (q) sp.set("q", q);
+  if (category) sp.set("category", String(category));
+  if (page > 1) sp.set("page", String(page));
+
+  const qs = sp.toString();
+  return qs ? `/?${qs}` : "/";
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const sp = await searchParams;
+
+  const q = first(sp.q).trim().slice(0, 100);
+  const categoryRaw = Number.parseInt(first(sp.category), 10);
+
+  const category =
+    Number.isInteger(categoryRaw) && categoryRaw > 0
+      ? categoryRaw
+      : undefined;
+
+  const page = Math.max(
+    1,
+    Number.parseInt(first(sp.page), 10) || 1
+  );
+
+  let categories: Category[] = [];
+  let data: PlantListResponse | null = null;
+  let error = "";
+
+  try {
+    [categories, data] = await Promise.all([
+      getCategories(),
+      searchPlants({
+        q: q || undefined,
+        categoryId: category,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      }),
+    ]);
+  } catch (e) {
+    error =
+      e instanceof CatalogError
+        ? e.message
+        : "Что-то пошло не так. Попробуйте позже.";
+  }
+
+  const totalPages = data
+    ? Math.max(1, Math.ceil(data.total / PAGE_SIZE))
+    : 1;
+
+  if (data && data.total > 0 && page > totalPages) {
+    redirect(buildHref(q, category, totalPages));
   }
 
   return (
-    <div className="home-page">
-
-      {/* Фоновые декоративные элементы */}
-      <div className="home-bg-circle circle-one" />
-      <div className="home-bg-circle circle-two" />
-
+    <div className="cat-page cat-botanical-page">
       <SiteHeader />
 
-      <main className="home-hero">
-        <div className="home-hero-text">
-          <div className="home-label">
-            <span className="label-dot" />
-            УМНЫЙ ПОМОЩНИК ДЛЯ РАСТЕНИЙ
+      <main className="cat-main cat-botanical-main">
+
+        {/* Заголовок каталога */}
+        <section className="cat-hero">
+          <div className="cat-hero-content">
+            <span className="cat-eyebrow">
+              <span className="cat-eyebrow-dot" />
+              FloraGuide · Мир растений
+            </span>
+
+            <h1 className="cat-title">
+              Откройте для себя <span>мир растений</span>
+            </h1>
+
+            <p className="cat-description">
+              Исследуйте разнообразие растительного мира,
+              находите интересные виды и узнавайте больше
+              о природе и правильном уходе за растениями.
+            </p>
           </div>
 
-          <h1 className="home-title">
-            Найдите
-            <span> своё растение</span>
-            и узнайте, как за ним ухаживать
-          </h1>
+          <div className="cat-hero-decoration" aria-hidden="true">
+            <span className="cat-leaf cat-leaf-one">✿</span>
+            <span className="cat-leaf cat-leaf-two">❧</span>
+            <span className="cat-leaf cat-leaf-three">❋</span>
+            <span className="cat-hero-plant">🌿</span>
+          </div>
+        </section>
 
-          <p className="home-lead">
-            Ваш персональный гид в мире растений.
-            Находите информацию о цветах, определяйте
-            проблемы и получайте рекомендации по уходу
-            с помощью искусственного интеллекта.
-          </p>
+        {/* Поиск */}
+        <section className="cat-search-panel" aria-label="Поиск растений">
+          <div className="cat-search-heading">
+            <span className="cat-search-icon" aria-hidden="true">
+              ⌕
+            </span>
+            <div>
+              <h2>Найти растение</h2>
+              <p>Введите название или описание растения</p>
+            </div>
+          </div>
 
-          <form
-            className="home-search"
-            onSubmit={handleSearch}
-            role="search"
-          >
-            <span className="search-icon">⌕</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Название растения или симптом..."
-              aria-label="Поиск растений"
-              className="home-input"
-            />
-            <button type="submit" className="home-search-btn">
-              Найти <span>→</span>
+          <form action="/" role="search" className="cat-search">
+            <div className="cat-input-wrap">
+              <span className="cat-input-icon" aria-hidden="true">
+                ⌕
+              </span>
+
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                maxLength={100}
+                placeholder="Например, монстера или ромашка..."
+                aria-label="Поиск растений"
+                className="cat-search-input"
+              />
+            </div>
+
+            {category && (
+              <input
+                type="hidden"
+                name="category"
+                value={category}
+              />
+            )}
+
+            <button type="submit" className="cat-search-btn">
+              Найти растение
+              <span aria-hidden="true">→</span>
             </button>
           </form>
+        </section>
 
-          <div className="home-popular">
-            <span>Популярные запросы:</span>
-            <ul className="home-chips">
-              {QUICK_SEARCHES.map((item) => (
-                <li key={item}>
-                  <Link
-                    href={`/search?q=${encodeURIComponent(item)}`}
-                    className="home-chip"
-                  >
-                    {item} →
-                  </Link>
-                </li>
+        {/* Категории */}
+        {categories.length > 0 && (
+          <nav className="cat-categories" aria-label="Категории">
+            <div className="cat-section-heading">
+              <div>
+                <span className="cat-section-kicker">
+                  Исследуйте коллекцию
+                </span>
+                <h2>Категории растений</h2>
+              </div>
+
+              <span className="cat-category-flower" aria-hidden="true">
+                ✿
+              </span>
+            </div>
+
+            <div className="cat-chips">
+              <Link
+                href={buildHref(q, undefined, 1)}
+                className="cat-chip"
+                aria-current={!category ? "true" : undefined}
+              >
+                <span aria-hidden="true">🌱</span>
+                Все растения
+              </Link>
+
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={buildHref(q, c.id, 1)}
+                  className="cat-chip"
+                  aria-current={category === c.id ? "true" : undefined}
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          </nav>
+        )}
+
+        {/* Ошибка загрузки */}
+        {error && (
+          <div className="cat-notice cat-notice-error" role="alert">
+            <span className="cat-notice-icon" aria-hidden="true">
+              !
+            </span>
+            <div>
+              <strong>Не удалось загрузить каталог</strong>
+              <p>{error}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Ничего не найдено */}
+        {data && data.total === 0 && (
+          <div className="cat-empty">
+            <div className="cat-empty-icon" aria-hidden="true">
+              🌱
+            </div>
+            <h2>Пока ничего не найдено</h2>
+            <p>
+              Попробуйте изменить запрос или выбрать другую категорию.
+            </p>
+
+            {(q || category) && (
+              <Link href="/" className="cat-search-btn cat-reset-btn">
+                Сбросить поиск и фильтры
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
+          </div>
+        )}
+
+        {/* Карточки каталога */}
+        {data && data.total > 0 && (
+          <section className="cat-results">
+            <div className="cat-results-heading">
+              <div>
+                <span className="cat-section-kicker">
+                  Коллекция FloraGuide
+                </span>
+                <h2>Растения для изучения</h2>
+              </div>
+
+              <p className="cat-count">
+                Найдено: <strong>{data.total}</strong>{" "}
+                {plural(data.total, "растение", "растения", "растений")}
+              </p>
+            </div>
+
+            <ul className="cat-grid">
+              {data.items.map((plant) => (
+                <PlantCard key={plant.id} plant={plant} />
               ))}
             </ul>
 
+            {/* Пагинация */}
+            {totalPages > 1 && (
+              <nav className="cat-pagination" aria-label="Страницы">
+                {page > 1 ? (
+                  <Link
+                    href={buildHref(q, category, page - 1)}
+                    rel="prev"
+                    className="cat-page-btn"
+                  >
+                    <span aria-hidden="true">←</span> Назад
+                  </Link>
+                ) : (
+                  <span
+                    className="cat-page-btn cat-page-btn-disabled"
+                    aria-disabled="true"
+                  >
+                    <span aria-hidden="true">←</span> Назад
+                  </span>
+                )}
 
-            <div className="home-catalog-action">
-              <Link href="/search?q=" className="home-catalog-btn">
-                <span>🌿</span>
-                Смотреть весь каталог растений
-                <span className="catalog-arrow">→</span>
-              </Link>
-            </div>
+                <span className="cat-page-info">
+                  <span>{page}</span> из {totalPages}
+                </span>
 
-          </div>
-
-          <div className="home-benefits">
-            <div className="benefit-item">
-              <span className="benefit-icon">🌱</span>
-              <div>
-                <strong>Простой уход</strong>
-                <small>Понятные рекомендации</small>
-              </div>
-            </div>
-
-            <div className="benefit-item">
-              <span className="benefit-icon">✨</span>
-              <div>
-                <strong>AI-помощник</strong>
-                <small>Умный анализ растений</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="home-visual">
-          <div className="visual-glow" />
-
-          <div className="visual-tag tag-top">
-            <span>🌿</span>
-            Мир растений
-          </div>
-
-          <div className="plant-card">
-            <div className="plant-card-top">
-              <span>FLORAGUIDE COLLECTION</span>
-              <span className="plant-card-number">01 / 04</span>
-            </div>
-
-            <div className="plant-illustration">
-              <svg
-                viewBox="0 0 400 430"
-                className="home-art"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="leafGradient" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#9DBF79" />
-                    <stop offset="100%" stopColor="#356A43" />
-                  </linearGradient>
-                  <linearGradient id="potGradient" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#D7B99A" />
-                    <stop offset="100%" stopColor="#A77B5D" />
-                  </linearGradient>
-                </defs>
-
-                <ellipse
-                  cx="200"
-                  cy="390"
-                  rx="130"
-                  ry="17"
-                  fill="#294D32"
-                  opacity="0.12"
-                />
-
-                <g stroke="#426D43" strokeWidth="5" fill="none">
-                  <path d="M200 335 Q180 230 100 115" />
-                  <path d="M200 335 Q225 220 300 95" />
-                  <path d="M200 335 Q165 210 180 45" />
-                  <path d="M200 335 Q270 245 325 205" />
-                  <path d="M200 335 Q125 260 65 225" />
-                </g>
-
-                <g fill="url(#leafGradient)">
-                  <path d="M100 115C28 105 28 35 110 30c48 30 45 70-10 85Z" />
-                  <path d="M300 95C365 15 395 70 330 145c-35 5-53-15-30-50Z" />
-                  <path d="M180 45C105-20 75 45 150 115c38 0 50-32 30-70Z" />
-                  <path d="M325 205C390 160 390 235 315 255c-30-8-30-30 10-50Z" />
-                  <path d="M65 225C5 170 5 260 80 275c30-10 25-30-15-50Z" />
-                  <path d="M205 190C145 105 125 165 180 225c32 10 43-5 25-35Z" />
-                  <path d="M220 270C280 195 315 260 240 310c-35 0-40-20-20-40Z" />
-                </g>
-
-                <g
-                  stroke="#D5E5C6"
-                  strokeWidth="2"
-                  opacity="0.65"
-                  fill="none"
-                >
-                  <path d="M100 115 75 50" />
-                  <path d="M300 95 345 45" />
-                  <path d="M180 45 155 15" />
-                  <path d="M65 225 30 190" />
-                  <path d="M325 205 370 185" />
-                </g>
-
-                <path
-                  d="M112 315H288L265 390H135Z"
-                  fill="url(#potGradient)"
-                />
-                <ellipse cx="200" cy="315" rx="88" ry="19" fill="#E3C9AD" />
-                <ellipse cx="200" cy="315" rx="76" ry="13" fill="#79563F" />
-                <path
-                  d="M130 350H270"
-                  stroke="#E8CCB1"
-                  strokeWidth="3"
-                  opacity="0.5"
-                />
-              </svg>
-            </div>
-
-            <div className="plant-card-bottom">
-              <div>
-                <span>ВАШ ЗЕЛЁНЫЙ МИР</span>
-                <h3>Растения с заботой</h3>
-              </div>
-              <div className="plant-card-leaf">✿</div>
-            </div>
-          </div>
-
-          <div className="visual-tag tag-bottom">
-            <span>🌱</span>
-            Расти. Изучай. Заботься.
-          </div>
-
-          <div className="visual-decoration decoration-one">✳</div>
-          <div className="visual-decoration decoration-two">✿</div>
-        </div>
+                {page < totalPages ? (
+                  <Link
+                    href={buildHref(q, category, page + 1)}
+                    rel="next"
+                    className="cat-page-btn"
+                  >
+                    Вперёд <span aria-hidden="true">→</span>
+                  </Link>
+                ) : (
+                  <span
+                    className="cat-page-btn cat-page-btn-disabled"
+                    aria-disabled="true"
+                  >
+                    Вперёд <span aria-hidden="true">→</span>
+                  </span>
+                )}
+              </nav>
+            )}
+          </section>
+        )}
       </main>
-
-      <footer className="home-footer">
-        <span>© 2026 FloraGuide</span>
-        <span>Создано с любовью к растениям <span>♥</span></span>
-      </footer>
     </div>
   );
 }
